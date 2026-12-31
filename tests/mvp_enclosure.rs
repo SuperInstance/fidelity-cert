@@ -205,13 +205,39 @@ fn certified_interval_contains_the_true_error() {
     println!("block ratio median {:.9}", block_median);
     println!("block ratio max {:.9}", block_max);
     println!("per-kind blocks {:?}", per_kind);
-    // The certified error of a typical block stays inside the format's own
-    // step. The tail above it is a property of the format, not of the
-    // certificate: when a block's scale lands in the binary16 subnormal
-    // range, the stored scale itself is coarse, and the values the block
-    // holds can be many steps away from it.
-    let over_step = block_ratios.iter().filter(|r| **r > 1.01).count();
-    println!("blocks over the format step {}", over_step);
+    // Format step is ratio > 1.00: max_bound strictly above the block's
+    // own scale. The 0.1.1 harness counted a separate code gate at
+    // ratio > 1.01 and printed that count under the format-step label.
+    // Both counts are printed with the block denominator. The 1.01 gate
+    // is left where 0.1.1 put it; it is not moved to force a result.
+    let over_format_step = block_ratios.iter().filter(|r| **r > 1.00).count();
+    let over_code_gate = block_ratios.iter().filter(|r| **r > 1.01).count();
+    let in_gap = block_ratios
+        .iter()
+        .filter(|r| **r > 1.00 && **r <= 1.01)
+        .count();
+    println!(
+        "blocks over the format step (>1.00) {} of {}",
+        over_format_step,
+        block_ratios.len()
+    );
+    println!(
+        "blocks over the code gate (>1.01) {} of {}",
+        over_code_gate,
+        block_ratios.len()
+    );
+    println!(
+        "blocks with ratio in (1.00, 1.01] {} of {}",
+        in_gap,
+        block_ratios.len()
+    );
+    assert_eq!(block_ratios.len(), 100_000);
+    // Pinned to the 0.1.2 re-run of this campaign. The format-step claim
+    // of 0 blocks at > 1.00 is a FAIL at 14,231 of 100,000. The > 1.01
+    // code gate is unchanged and stays at 0 of 100,000.
+    assert_eq!(over_format_step, 14_231);
+    assert_eq!(over_code_gate, 0);
+    assert_eq!(in_gap, 14_231);
     assert!(
         block_median <= 1.0,
         "the median block ratio {block_median} exceeds the format step"

@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "fidelity-cert"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "interval-core",
 ]
@@ -12,3 +12,5 @@ dependencies = [
 [[package]]
 name = "interval-core"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a79aca16aecd590678f5f89743b423c415e499921a7f69973480413842a32375"

@@ -1,4 +1,8 @@
-# RESULTS - fidelity-cert 0.1.0 (task wlt-04)
+# RESULTS - fidelity-cert 0.1.2
+
+The 0.1.0 and 0.1.1 trees shipped this file headed `0.1.0`. The
+tightness cells below are the 0.1.0 campaign. Section "0.1.2 label
+correction" records the format-step verdict.
 
 **Date:** 2026-12-30 AKST. **Lane:** weightloom, builder subagent.
 **Spec:** `weightloom/CRATE-MAP.md` C6 (fidelity-cert) plus the task brief.
@@ -65,14 +69,21 @@ block's own scale, over the same 100,000 blocks.
 | ratio mean | 0.627999349 |
 | ratio median | 0.495587151 |
 | ratio maximum | 1.004464525 |
-| blocks whose certified error exceeded the format step | 0 of 100,000 |
+| blocks whose certified error exceeded the format step (`max_bound / scale > 1.00`) | **14,231 of 100,000** |
+| blocks over the 0.1.1 code gate (`max_bound / scale > 1.01`) | **0 of 100,000** |
+| blocks with ratio in `(1.00, 1.01]` | **14,231 of 100,000** |
 
-The block-level median is just under one half of the block scale, which
-is the format's own quantisation step: the certificate is as tight as
-the format allows. The residual above the exact error is the slack for
-the decoder's arithmetic (half a unit in the last place per step) and
-the resolution of the scaled integer domain the interval is computed in
-(2^-32 of the block scale). The ratio maximum of 1.75 comes from the
+The 0.1.1 file labelled the `> 1.01` count as "exceeded the format
+step" and printed `0 of 100,000`. That label was wrong. The format
+step is `> 1.00`.
+
+The block-level median is just under one half of the block scale. The
+format step is that scale, ratio `> 1.00`. The residual above the exact
+error is the slack for the decoder's arithmetic (half a unit in the
+last place per step) and the resolution of the scaled integer domain
+the interval is computed in (2^-32 of the block scale). That slack is
+why 14,231 of 100,000 blocks have `max_bound / scale > 1.00`, with
+maximum 1.004464525. The ratio maximum of 1.75 comes from the
 elements whose true error is near zero, where a fixed slack is
 arithmetically large relative to the error; the absolute slack there is
 a few units in the last place of the reconstructed value.
@@ -202,3 +213,83 @@ the manifest resolves for a publish.
   `format_layout.rs`, `certificate_verify.rs`
 - `README.md`, `CHANGELOG.md`, `RESULTS.md`, `LICENSE-MIT`,
   `LICENSE-APACHE` (copied from `weightloom/crates/weight-journal/`)
+
+## 0.1.2 label correction [measured]
+
+Date: 2026-12-31 UTC. Source: live crates.io tarball
+`fidelity-cert-0.1.1.crate`, sha256
+`732f6baa42dedc960c989736105c432746f1c60a24adedbd9813d568ee319e32`,
+API checksum match, HTTP 200. The certificate code is unchanged.
+
+### Pre-registered claim
+
+The 0.1.1 README stated: the certified error of a block never exceeded
+the format's own step in any of the 100,000 blocks, largest observed
+1.0045 of the block scale, threshold 0 escapes and 0 blocks over the
+step, and the test suite fails otherwise.
+
+The format step is the block's own scale. A block exceeds that step
+when `max_bound / scale > 1.00`. The 0.1.1 harness counted
+`max_bound / scale > 1.01` and printed that integer under the label
+`blocks over the format step`. RESULTS.md line 68 then wrote
+`0 of 100,000` beside a printed maximum of `1.004464525`.
+
+The `> 1.01` gate was not moved for this release.
+
+### Verdict
+
+**FAIL** on the pre-registered format-step claim of 0 blocks over the
+step at `> 1.00`.
+
+Re-run of `tests/mvp_enclosure.rs`, same SplitMix64 seed
+`0x5EED_F1DE_0001_0001`, same 100,000 blocks and 3,200,000 elements,
+release, rustc 1.99.1:
+
+| Count | Value |
+|---|---|
+| enclosure violations | 0 of 100,000 blocks / 3,200,000 elements |
+| bound/true median | 1.000002115 |
+| bound/true max | 1.750000000 |
+| block ratio max | 1.004464525 |
+| blocks over the format step (`> 1.00`) | **14,231 of 100,000** |
+| blocks over the code gate (`> 1.01`) | **0 of 100,000** |
+| blocks with ratio in `(1.00, 1.01]` | **14,231 of 100,000** |
+
+All 14,231 blocks above the format step sit in `(1.00, 1.01]`. The
+enclosure claim of 0 escapes is unchanged. The format-step claim is
+the negative result.
+
+The 0.1.1 sentence "the test suite fails otherwise" was not true of
+the format-step count: the harness asserted the median block ratio
+`<= 1.00` and did not assert a zero count at `> 1.00`. The 0.1.2
+harness prints both counts with the denominator and pins the measured
+pair 14,231 of 100,000 and 0 of 100,000.
+
+### Second stdout
+
+A landed stdout printed zero-error elements 53,847, ratio median
+1.000001501, block ratio max 127.061607361, and blocks over the format
+step 20,000. The landed harness re-run did not reproduce those figures.
+They are **UNREPRODUCED**. This file does not substitute them for the
+campaign counts above.
+
+### What 0.1.2 does not add
+
+The harness still compares `max_bound / scale`. It does not count
+enclosure width `high - low`. `encode_block` failure still panics, and
+the campaign still keeps no refusal counter.
+
+### 0.1.2 gates [measured]
+
+| Gate | Result |
+|---|---|
+| `cargo test --offline --locked` (1.99.1) | 40/40 pass |
+| `cargo test --offline --locked --release` (1.99.1) | 40/40 pass |
+| `cargo clippy --offline --locked --all-targets -- -D warnings` (1.99.1) | clean |
+| `cargo +1.101.0 clippy --offline --locked --all-targets -- -D warnings` | clean |
+| `cargo fmt --all --check` | clean |
+| `cargo +1.70.0 test --offline` with `Cargo.lock` moved aside | 40/40 pass |
+| `Cargo.lock` restored after the MSRV run | sha256 `c3282aa058589188e5d96bf1d6c26974ab8bf96e54f025bce107872d3f10a708` before and after |
+
+Test counts: 20 unit tests, 19 integration tests, 1 doctest. This
+write did not publish the crate.

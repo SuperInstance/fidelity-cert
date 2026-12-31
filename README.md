@@ -3,10 +3,18 @@
 **Claim (falsifiable):** the certified interval for a quantized block
 contains the error that block introduces for every element — measured: 0
 escapes over 100,000 blocks (3,200,000 elements) against a ground truth
-computed independently of this crate, and the certified error of a block
-never exceeded the format's own step in any of those blocks (largest
-observed: 1.0045 of the block scale). Threshold: 0 escapes and 0 blocks
-over the step; the test suite fails otherwise. See RESULTS.md.
+computed independently of this crate. The enclosure test fails on any
+escape.
+
+**Format-step claim: FAIL.** The 0.1.1 README said the certified error of
+a block never exceeded the format's own step, and that the test suite
+fails otherwise. The format step is ratio `max_bound / scale > 1.00`.
+The 0.1.1 harness counted a code gate at `> 1.01` and printed that count
+under the format-step label. On the same 100,000-block campaign the
+format-step count is 14,231 of 100,000, beside 0 of 100,000 at the
+unchanged `> 1.01` code gate. All 14,231 sit in `(1.00, 1.01]`. The
+largest observed block ratio is 1.004464525. The 1.01 gate was not moved.
+See RESULTS.md.
 
 Quantizing a weight tensor does not just move it: it decides, once and
 for all, how far the stored value can be from the value that was

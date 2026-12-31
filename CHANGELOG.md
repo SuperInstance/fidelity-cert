@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.1.2 - 2026-12-31
+
+### Fixed
+
+- The MVP harness labelled a `max_bound / scale > 1.01` count as
+  "blocks over the format step". The format step is `> 1.00`. The
+  harness now prints both counts with the 100,000-block denominator.
+  The `> 1.01` gate is unchanged.
+- README and RESULTS no longer report `0 of 100,000` as the format-step
+  result. The pre-registered claim of 0 blocks over the format step is
+  recorded as FAIL: 14,231 of 100,000 at `> 1.00`, beside 0 of 100,000
+  at `> 1.01`. All 14,231 sit in `(1.00, 1.01]`. Largest observed block
+  ratio 1.004464525.
+- The second landed stdout (20,000 blocks over the step, block ratio
+  max 127.061607361) is marked UNREPRODUCED by the landed harness.
+
+## 0.1.1 - 2026-12-30
+
+### Changed
+
+- Metadata-only patch: keywords, categories, and crates.io homepage.
+  No code, API, or behaviour change. Published 2026-12-30.
+
 ## 0.1.0 - 2026-12-30
 
 ### Added

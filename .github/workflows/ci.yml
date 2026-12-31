@@ -11,11 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch path dependency (interval-core)
-        run: |
-          mkdir -p ../../../breakthroughs/rnd
-          git clone --depth 1 https://github.com/SuperInstance/interval-core.git ../../../breakthroughs/rnd/interval-core
-
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
